@@ -2,6 +2,9 @@
 // Appelé chaque frame depuis le rendu (GameLoop dans render/Scene.tsx).
 
 import { movementSystem } from '../systems/movementSystem'
+import { portalSystem } from '../systems/portalSystem'
+import { spawnSystem } from '../systems/spawnSystem'
+import { pickupSystem } from '../systems/pickupSystem'
 
 export type System = (dt: number) => void
 
@@ -10,7 +13,10 @@ const MAX_DT = 0.1
 
 const systems: System[] = [
   movementSystem,
-  // Phase 3+ : spawnSystem, pickupSystem, abilitySystem…
+  portalSystem, // peut changer d'île →
+  spawnSystem, // → repeuple si la clé d'île a changé
+  pickupSystem,
+  // Phase 5 : abilitySystem
 ]
 
 export function runSystems(dt: number): void {

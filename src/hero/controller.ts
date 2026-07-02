@@ -23,10 +23,24 @@ const KEY_TO_DIR: Record<string, Dir> = {
 }
 
 const pressed = new Set<string>()
+let jumpQueued = false
+let respawnQueued = false
 
 /** Attache les listeners clavier. Retourne le cleanup (compatible useEffect). */
 export function initInput(): () => void {
   const onKeyDown = (e: KeyboardEvent) => {
+    // Ne pas voler les touches aux champs de formulaire (sliders Settings…).
+    const target = e.target as HTMLElement | null
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+      return
+    }
+    if (e.code === 'Space' && !e.repeat) {
+      e.preventDefault()
+      jumpQueued = true
+    }
+    if (e.code === 'KeyR' && !e.repeat) {
+      respawnQueued = true
+    }
     if (KEY_TO_DIR[e.code]) {
       e.preventDefault()
       pressed.add(e.code)
@@ -48,6 +62,20 @@ export function initInput(): () => void {
     window.removeEventListener('blur', onBlur)
     pressed.clear()
   }
+}
+
+/** Saut demandé depuis la dernière frame ? (consommé à la lecture) */
+export function consumeJump(): boolean {
+  const queued = jumpQueued
+  jumpQueued = false
+  return queued
+}
+
+/** Respawn volontaire (touche R) demandé ? (consommé à la lecture) */
+export function consumeRespawn(): boolean {
+  const queued = respawnQueued
+  respawnQueued = false
+  return queued
 }
 
 /** Direction de déplacement demandée, normalisée (diagonales pas plus rapides). */

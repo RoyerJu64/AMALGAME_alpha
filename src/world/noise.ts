@@ -1,7 +1,9 @@
-// Phase 2 — wrappers simplex-noise, seedés via core/rng :
-//  - couche basse fréquence « humidité/température » → carte de biomes ;
-//  - couche plus haute fréquence → petites variations d'élévation
-//    (lanes surélevées façon Crossy Road).
-// createNoise2D(createRng(`${seed}:biome`)) garantit le déterminisme.
+// Wrappers simplex-noise, seedés via core/rng : même seedKey ⇒ même champ.
 
-export {}
+import { createNoise2D } from 'simplex-noise'
+import type { NoiseFunction2D } from 'simplex-noise'
+import { createRng } from '../core/rng'
+
+export function makeNoise2D(seedKey: string): NoiseFunction2D {
+  return createNoise2D(createRng(seedKey))
+}

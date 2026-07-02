@@ -60,3 +60,14 @@ export function pickWeighted<T>(
 export function range(rng: Rng, min: number, max: number): number {
   return min + rng() * (max - min)
 }
+
+/** Fisher-Yates seedé, en place. */
+export function shuffleInPlace<T>(rng: Rng, items: T[]): T[] {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1))
+    const tmp = items[i]
+    items[i] = items[j]
+    items[j] = tmp
+  }
+  return items
+}

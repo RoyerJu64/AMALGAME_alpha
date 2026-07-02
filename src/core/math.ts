@@ -14,3 +14,13 @@ export function lerp(a: number, b: number, t: number): number {
 export function damp(current: number, target: number, lambda: number, dt: number): number {
   return lerp(current, target, 1 - Math.exp(-lambda * dt))
 }
+
+const TAU = Math.PI * 2
+
+/** damp() pour un angle en radians : rejoint la cible par le plus court chemin. */
+export function dampAngle(current: number, target: number, lambda: number, dt: number): number {
+  let delta = (target - current) % TAU
+  if (delta > Math.PI) delta -= TAU
+  else if (delta < -Math.PI) delta += TAU
+  return current + delta * (1 - Math.exp(-lambda * dt))
+}
